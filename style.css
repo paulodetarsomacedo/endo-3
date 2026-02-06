@@ -1,0 +1,481 @@
+/* --- TEMA iOS PREMIUM --- */
+:root {
+    --ios-bg: #000000;
+    --ios-green: #34C759;
+    --ios-blue: #007AFF;
+    --ios-red: #ff4757;
+    --ios-blue-alt: #1e90ff;
+    --glass: rgba(30, 30, 32, 0.7);
+    --border: rgba(255, 255, 255, 0.15);
+    --safe-bottom: env(safe-area-inset-bottom);
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; outline: none; }
+
+body { 
+    margin: 0; padding: 0; background: var(--ios-bg); 
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+    color: #fff; height: 100vh; width: 100vw; overflow: hidden;
+}
+
+/* --- VIEWPORTS --- */
+#app-viewport { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; }
+.module-tab { display: none; width: 100%; height: 100%; }
+.module-tab.active { display: block; }
+
+.viewport-element {
+    width: 100%; height: 100%; background: #000; 
+    position: relative; overflow: hidden; border: 0.5px solid #1c1c1e;
+}
+
+/* --- ESTILO DAS LABELS ORIGINAIS (RESTORED) --- */
+.mpr-label {
+    position: absolute; top: 15px; left: 15px; z-index: 10;
+    font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 6px;
+    backdrop-filter: blur(4px); pointer-events: none;
+    text-transform: uppercase; letter-spacing: 0.5px;
+}
+.lbl-axial { color: var(--ios-red); background: rgba(255, 71, 87, 0.2); border: 1px solid var(--ios-red); }
+.lbl-sagittal { color: var(--ios-green); background: rgba(52, 199, 89, 0.2); border: 1px solid var(--ios-green); }
+.lbl-coronal { color: var(--ios-blue-alt); background: rgba(30, 144, 255, 0.2); border: 1px solid var(--ios-blue-alt); }
+
+/* --- LAYOUTS --- */
+#tab-endo { display: grid; grid-template-rows: 32% 34% 34%; gap: 1px; background: #111; }
+
+/* ABA PAN (ESTRUTURA VISÍVEL) */
+#tab-pan { height: 100%; width: 100%; }
+.pan-setup-grid { display: grid; grid-template-rows: 50% 50%; height: 100%; gap: 1px; background: #111; }
+.pan-analysis-flex { display: none; flex-direction: column; height: 100%; }
+.pan-hero { flex: 0 0 35%; border-bottom: 2px solid var(--ios-green); background: #080808; position: relative; }
+.pan-subgrid { flex: 1; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 50%; gap: 1px; background: #111; }
+
+#tab-pan.mode-analysis .pan-setup-grid { display: none; }
+#tab-pan.mode-analysis .pan-analysis-flex { display: flex; }
+
+/* --- iOS 16 DOCK (NAVEGAÇÃO) --- */
+.dock-container {
+    position: absolute; bottom: 20px; left: 0; width: 100%;
+    display: flex; justify-content: center; z-index: 100;
+    padding-bottom: var(--safe-bottom);
+    transition: transform 0.4s cubic-bezier(0.3, 1, 0.3, 1);
+}
+.dock-container.hidden { transform: translateY(130px); }
+
+.dock-bar {
+    position: relative; background: rgba(40, 40, 42, 0.75);
+    backdrop-filter: blur(30px) saturate(180%);
+    -webkit-backdrop-filter: blur(30px) saturate(180%);
+    border: 0.5px solid var(--border); height: 44px; padding: 5px;
+    border-radius: 32px; display: flex; align-items: center; gap: 4px;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.6);
+}
+
+#dock-pill-green {
+    position: absolute; top: 5px; left: 5px; height: calc(100% - 10px);
+    background: var(--ios-green); border-radius: 28px; z-index: 0;
+    transition: all 0.4s cubic-bezier(0.2, 1, 0.2, 1);
+}
+
+.dock-item {
+    position: relative; z-index: 1; background: transparent; border: none;
+    color: #8E8E93; height: 100%; padding: 0 22px; border-radius: 28px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 800; transition: color 0.3s;
+}
+.dock-item.active { color: #000; }
+
+/* --- FAB + (DIREITA) --- */
+.fab-group-right {
+    position: absolute; right: 20px; bottom: calc(95px + var(--safe-bottom));
+    display: flex; flex-direction: column-reverse; align-items: flex-end; gap: 14px; z-index: 110;
+    transition: transform 0.4s;
+}
+.fab-group-right.moved { transform: translateY(80px); }
+
+.fab-main {
+    width: 60px;                /* Largura para o formato retangular */
+    height: 44px;               /* Altura (um pouco menor que a largura) */
+    border-radius: 22px;        /* Metade da altura para criar um "pill shape" */
+    background: var(--ios-blue);
+    border: none;
+    color: #fff;
+    font-size: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-left: 0px; 
+    box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+    
+    /* Retração inicial: esconde a maior parte dele para a direita */
+    transform: translateX(45px); 
+    transition: transform 0.3s cubic-bezier(0.3, 1, 0.3, 1), background 0.3s;
+}
+
+/* HOTSPOT ENDO */
+.dock-hotspot-endo {
+    position: absolute;
+    bottom: 0px;
+    right: 95px;
+    width: 120px;
+    height: 80px;
+    background: transparent;
+    border: none;
+    z-index: 9999;
+    pointer-events: auto;
+}
+
+.fab-main.open { 
+    transform: rotate(45deg) translateX(0); /* Volta à posição original (não retraído) e gira */
+    background: #3a3a3c; 
+}
+
+.fab-group-right.active .fab-main {
+    transform: translateX(0); /* Totalmente visível (anula a retração) */
+}
+
+.fab-tools {
+    display: none; flex-direction: column-reverse; gap: 12px;
+    opacity: 0; transform: translateY(15px); transition: all 0.3s;
+}
+.fab-group-right.active .fab-tools { display: flex; opacity: 1; transform: translateY(0); }
+
+.btn-ios-tool {
+    width: 46px; height: 46px; border-radius: 50%; background: #1c1c1e;
+    border: 0.5px solid var(--border); color: #fff; display: flex; align-items: center; justify-content: center;
+    font-size: 18px; backdrop-filter: blur(10px); box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+    position: relative;
+}
+.btn-ios-tool::after {
+    content: attr(data-label); position: absolute; right: 58px; top: 50%; transform: translateY(-50%);
+    background: rgba(0,0,0,0.8); padding: 5px 10px; border-radius: 6px; font-size: 11px; font-weight: 600;
+}
+
+/* --- AJUSTES APPLE CARDS (ESQUERDA) --- */
+.fab-group-left {
+    position: absolute; left: 20px; bottom: calc(95px + var(--safe-bottom));
+    z-index: 110; transition: transform 0.4s;
+}
+.fab-group-left.moved { transform: translateY(80px); }
+
+.settings-container {
+    position: absolute; bottom: 65px; left: 0; width: 280px;
+    display: flex; flex-direction: column; gap: 10px;
+    opacity: 0; transform: scale(0.9); transform-origin: bottom left;
+    pointer-events: none; transition: all 0.3s cubic-bezier(0.2, 1, 0.2, 1);
+}
+.fab-group-left.active .settings-container { opacity: 1; transform: scale(1); pointer-events: auto; }
+
+/* WIDGETS APPLE */
+.apple-widget {
+    background: rgba(44, 44, 46, 0.9); backdrop-filter: blur(20px);
+    border-radius: 16px; padding: 15px; border: 0.5px solid var(--border);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+}
+.widget-info {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 12px; font-weight: 700; color: #8E8E93; margin-bottom: 10px;
+}
+.widget-info span { color: var(--ios-green); }
+
+input[type=range] { -webkit-appearance: none; width: 100%; height: 6px; background: #3a3a3c; border-radius: 3px; touch-action: none;}
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; height: 26px; width: 26px; background: #fff; border-radius: 50%; box-shadow: 0 3px 8px rgba(0,0,0,0.5); }
+
+/* Header Info */
+.ios-header {
+    position: absolute; top: 0; left: 0; width: 100%; height: 90px;
+    padding: 44px 20px 10px; background: linear-gradient(to bottom, rgba(0,0,0,0.9), transparent);
+    z-index: 50; pointer-events: none; display: flex; justify-content: space-between;
+}
+.p-name { font-size: 19px; font-weight: 700; letter-spacing: -0.5px; }
+.p-date { font-size: 12px; color: #8e8e93; }
+
+/* LOADING */
+#loading { 
+    position: fixed; inset: 0; background: #000; z-index: 9999; 
+    display: flex; align-items: center; justify-content: center; flex-direction: column; 
+}
+
+/* --- [INÍCIO] CÓDIGO MODIFICADO PARA SLIDERS --- */
+.slice-slider-container {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    z-index: 20;
+    padding: 8px 20px 10px 20px; /* ALTURA DIMINUÍDA */
+    background: rgba(10, 10, 10, 0.5);
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+    border-top: 0.5px solid var(--border);
+}
+
+/* Posicionamento padrão para sliders (usado na aba ENDO) */
+#tab-endo .slice-slider-container {
+    bottom: 0;
+}
+
+/* Posicionamento específico para o slider da aba AXIAL */
+#tab-axial .slice-slider-container {
+    bottom: calc(75px + var(--safe-bottom));
+    left: 20px;
+    right: 20px;
+    width: auto;
+    border-radius: 16px;
+    border: 0.5px solid var(--border);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+}
+
+/* [NOVO] Ajuste para o último slider da aba Endo */
+#tab-endo .viewport-element:last-child .slice-slider-container {
+    bottom: calc(75px + var(--safe-bottom)); /* Move para cima */
+    left: 20px; /* Adiciona margem lateral */
+    width: calc(100% - 40px); /* Ajusta a largura para compensar o 'left' */
+    border-radius: 16px; /* Adiciona bordas arredondadas */
+    box-shadow: 0 8px 25px rgba(0,0,0,0.4); /* Adiciona sombra para destacar */
+    border-top: none; /* Remove a borda superior que não é mais necessária */
+}
+
+.slice-info {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    font-weight: 600;
+    color: #8E8E93;
+    margin-bottom: 5px; /* MARGEM DIMINUÍDA */
+    text-transform: uppercase;
+}
+.slice-info span {
+    color: #fff;
+}
+
+/* Esconde a palavra "CORTE", mantém apenas o número */
+#tab-endo .slice-info {
+    font-size: 0;
+}
+
+#tab-endo .slice-info span {
+    font-size: 10px;
+    font-weight: 700;
+    color: #ffffff;
+}
+/* Trilho mais fino somente na ENDO */
+#tab-endo input[type="range"]::-webkit-slider-runnable-track {
+    height: 3px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.35);
+}
+
+/* Ajuste fino da bolinha para combinar */
+#tab-endo input[type="range"]::-webkit-slider-thumb {
+    height: 18px;
+    width: 18px;
+    margin-top: -7px;
+}
+
+/* ==========================================================
+   ENDO: slider no TOPO + trilho ultrafino + viewport deslocado
+   ========================================================== */
+
+/* Reserva uma faixa no topo para o slider (não cobre a imagem) */
+#tab-endo .viewport-element {
+    padding-top: 34px;              /* espaço reservado para slider + texto */
+    box-sizing: border-box;
+}
+
+/* Posiciona o slider no topo da viewport (override do bottom antigo) */
+#tab-endo .slice-slider-container {
+    position: absolute !important;
+    top: 2px !important;
+    bottom: auto !important;
+
+    left: 14px !important;
+    right: 14px !important;
+    width: auto !important;
+
+    /* some com o "container" visual (você já queria minimal) */
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+
+    z-index: 30;
+}
+
+/* Texto: mantém só "100 / 300" (sem CORTE) e deixa discreto */
+#tab-endo .slice-info {
+    font-size: 0; /* Esconde a palavra "CORTE" */
+    margin: 0 !important; /* Remove margens que podem interferir no posicionamento */
+    text-shadow: 1px 1px 2px black; /* Mantém a sombra para legibilidade */
+    
+    /* --- NOVO: Para posicionar o número à direita --- */
+    width: 100%; /* Faz o container do número ocupar toda a largura disponível */
+    display: flex; /* Torna-o um container flexível */
+    justify-content: flex-end; /* Alinha o conteúdo (o <span> com o número) à direita */
+    pointer-events: none; /* Garante que não bloqueie cliques na imagem */
+}
+
+#tab-endo .slice-info span {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.2px;
+    color: rgba(255,255,255,0.92);
+}
+
+/* Range ocupa a largura toda no topo */
+#tab-endo .slice-slider-container input[type="range"] {
+    width: 100% !important;
+    height: 10px !important;        /* altura do "click area" */
+    background: transparent !important;
+}
+
+/* Trilho ULTRAFINO (mais fino do que antes) */
+#tab-endo input[type="range"]::-webkit-slider-runnable-track {
+    height: 2px;                    /* mais fino */
+    border-radius: 999px;
+    background: rgba(255,255,255,0.35);
+}
+
+/* Bolinha menor, mais precisa no toque */
+#tab-endo input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    height: 22px;
+    width: 22px;
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.55);
+    margin-top: -9px;               /* centraliza no trilho de 2px */
+}
+
+
+/* ==========================================================
+   ENDO – Slider minimalista (sem container)
+   ========================================================== */
+
+/* Remove completamente o visual do container */
+#tab-endo .slice-slider-container {
+    background: transparent !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+}
+
+#tab-endo { 
+    display: grid; 
+    grid-template-columns: 50% 50%; 
+    grid-template-rows: 50% 50%; 
+    gap: 1px; 
+    background: #111; 
+}
+
+
+/* Container do Slider - Fica no TOPO da viewport */
+#tab-endo .slice-slider-container {
+    position: absolute !important;
+    top: 5px !important;       /* Margem do topo */
+    left: 10px !important;
+    right: 10px !important;
+    width: auto !important;
+    bottom: auto !important;   /* Remove alinhamento inferior */
+    background: transparent !important;
+    border: none !important;
+    z-index: 30;
+    display: flex;             /* Novo: Flexbox para alinhar texto e barra */
+    flex-direction: column;    /* Um embaixo do outro */
+    align-items: flex-start;
+    pointer-events: none;      /* Permite clicar na imagem atrás, exceto no input */
+}
+
+/* O texto (141 / 333) */
+#tab-endo .slice-info {
+    font-size: 0; 
+    margin: 0 0 2px 5px !important; /* Espaço pequeno abaixo do texto */
+    text-shadow: 1px 1px 2px black; /* Sombra para ler no fundo claro */
+}
+
+#tab-endo .slice-info span {
+    font-size: 11px;
+    font-weight: 800;
+    color: #34C759; /* Verde neon para destaque */
+    background: rgba(0,0,0,0.5);
+    padding: 2px 6px;
+    border-radius: 4px;
+}
+
+/* A barra deslizante (Input Range) */
+#tab-endo input[type="range"] {
+    width: 100% !important;
+    height: 6px !important;
+    background: transparent !important;
+    pointer-events: auto; /* Reabilita o toque no slider */
+    margin-top: 12px;
+    -webkit-appearance: none;
+}
+
+/* O trilho da barra */
+#tab-endo input[type="range"]::-webkit-slider-runnable-track {
+    width: 100%;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.3);
+    border-radius: 2px;
+}
+
+/* A bolinha da barra */
+#tab-endo input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    height: 18px;
+    width: 18px;
+    border-radius: 50%;
+    background: #fff;
+    margin-top: -7px; /* Centraliza no trilho */
+    box-shadow: 0 2px 6px rgba(0,0,0,0.5);
+}
+
+.btn-ios-tool.active-tool {
+    background: var(--ios-green);
+    color: #000;
+}
+
+/* ==========================================================
+   FAB ESQUERDA: botão ⚙️ igual ao botão +
+   (colado na borda esquerda, retraído)
+   ========================================================== */
+
+/* Cola o grupo esquerdo na borda esquerda do app */
+.fab-group-left {
+    position: absolute;
+    left: 0px; /* antes era 20px */
+    bottom: calc(95px + var(--safe-bottom));
+    z-index: 110;
+    transition: transform 0.4s;
+}
+
+/* Botão estilo “pill”, espelhado do botão + */
+.fab-main-left {
+    width: 60px;
+    height: 44px;
+    border-radius: 22px;
+    background: var(--ios-blue);
+    border: none;
+    color: #fff;
+    font-size: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-left: 30px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+
+    /* Retração inicial: esconde para a esquerda */
+    transform: translateX(-30px);
+    transition: transform 0.3s cubic-bezier(0.3, 1, 0.3, 1), background 0.3s;
+}
+
+/* Quando abre as configurações, ele fica totalmente visível */
+.fab-group-left.active .fab-main-left {
+    transform: translateX(0);
+    background: #3a3a3c;
+}
+
+/* --- [FIM] CÓDIGO MODIFICADO PARA SLIDERS --- */

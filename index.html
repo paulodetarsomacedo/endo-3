@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>DICOMobile Pro - iOS Premium</title>
+    
+    <!-- LINK CSS EXTERNO -->
+    <link rel="stylesheet" href="css/style.css">
+
+    <!-- BIBLIOTECAS -->
+    <script src="https://unpkg.com/hammerjs@2.0.8/hammer.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script> 
+    <script src="https://unpkg.com/dicom-parser@1.8.13/dist/dicomParser.min.js"></script>
+    <script src="https://unpkg.com/cornerstone-core@2.6.1/dist/cornerstone.min.js"></script>
+    <script src="https://unpkg.com/cornerstone-math@0.1.9/dist/cornerstoneMath.min.js"></script>
+    <script src="https://unpkg.com/cornerstone-wado-image-loader@3.3.1/dist/cornerstoneWADOImageLoader.min.js"></script>
+    <script src="https://unpkg.com/cornerstone-tools@4.22.1/dist/cornerstoneTools.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://unpkg.com/vtk.js@25.16.0/vtk.js"></script>
+</head>
+<body>
+
+    <!-- LOADING / START SCREEN -->
+    <div id="loading">
+        <div style="font-size: 40px; margin-bottom: 20px;">🦷</div>
+        <h1 style="background: linear-gradient(90deg, #fff, #0a84ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-size: 24px; margin-bottom: 30px; font-weight: 800;">EndoCT Pro</h1>
+        <button onclick="document.getElementById('fileInput').click()" style="padding: 14px 30px; border-radius: 30px; border:none; background: #1c1c1e; color: #fff; font-weight: 600; box-shadow: 0 4px 15px rgba(255,255,255,0.1);">Abrir Exame</button>
+        <input type="file" id="fileInput" multiple style="display:none" onchange="handleMobileFiles(this.files)">    
+    </div>
+   
+    <div id="app-viewport" onclick="closePopups()">
+        
+        <!-- AXIAL -->
+        <div id="tab-axial" class="module-tab active">
+            <div class="viewport-element">
+                <div class="mpr-label lbl-axial">Axial (T)</div>
+                <div class="slice-slider-container">
+                    <div class="slice-info">CORTE <span>150 / 300</span></div>
+                    <input type="range" min="1" max="300" value="150">
+                </div>
+            </div>
+        </div>
+
+        <!-- ENDO (GRID 2x2: Axial, Coronal, Sagital, Vazio) -->
+        <div id="tab-endo" class="module-tab">
+            <!-- 1. Topo Esquerda: AXIAL -->
+            <div class="viewport-element" id="endo-axial">
+                <div class="mpr-label lbl-axial">Axial (T)</div>
+                <div class="slice-slider-container">
+                    <div class="slice-info"><span></span></div>
+                    <input type="range">
+                </div>
+            </div>
+
+            <!-- 2. Topo Direita: CORONAL -->
+            <div class="viewport-element" id="endo-coronal">
+                <div class="mpr-label lbl-coronal">Coronal (F)</div>
+                <div class="slice-slider-container">
+                    <div class="slice-info"><span></span></div>
+                    <input type="range">
+                </div>
+            </div>
+
+            <!-- 3. Baixo Esquerda: SAGITAL -->
+            <div class="viewport-element" id="endo-sagittal">
+                <div class="mpr-label lbl-sagittal">Sagittal (L)</div>
+                <div class="slice-slider-container">
+                    <div class="slice-info"><span></span></div>
+                    <input type="range">
+                </div>
+            </div>
+
+            <!-- 4. Baixo Direita: VAZIO (Info ou Logo) -->
+            <div class="viewport-element" id="endo-empty" style="background: #000; display: flex; align-items: center; justify-content: center;">
+                <div style="text-align: center; opacity: 0.3;">
+                    <div style="font-size: 40px;">🦷</div>
+                    <div style="font-size: 10px; font-weight: 600; margin-top: 10px;">EndoCT Pro</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PAN (ESTRUTURA VISÍVEL) -->
+        <div id="tab-pan" class="module-tab">
+            <!-- FASE 1: SETUP -->
+            <div class="pan-setup-grid">
+                <div class="viewport-element"><div class="mpr-label lbl-sagittal">1. Tilt Volume (SAG)</div></div>
+                <div class="viewport-element"><div class="mpr-label lbl-axial">2. Desenhar Curva (AX)</div>
+                    <button onclick="document.getElementById('tab-pan').classList.add('mode-analysis')" style="position:absolute; bottom:25px; right:25px; background:var(--ios-green); color:#000; border:none; padding:14px 28px; border-radius:30px; font-weight:800; font-size:14px; box-shadow: 0 4px 15px rgba(52, 199, 89, 0.4);">GERAR PANORÂMICA</button>
+                </div>
+            </div>
+            <!-- FASE 2: ANÁLISE -->
+            <div class="pan-analysis-flex">
+                <div class="pan-hero">
+                    <div class="mpr-label lbl-sagittal" style="background:rgba(0,0,0,0.7)">Imagem Panorâmica</div>
+                    <button onclick="document.getElementById('tab-pan').classList.remove('mode-analysis')" style="position:absolute; top:12px; right:12px; background:rgba(255,255,255,0.1); border:0.5px solid #555; color:#fff; padding:6px 12px; border-radius:8px; font-size:10px; font-weight:700; backdrop-filter:blur(10px);">VOLTAR</button>
+                </div>
+                <div class="pan-subgrid">
+                    <div class="viewport-element"><div class="mpr-label" style="font-size:9px; color:#aaa">Corte #1</div></div>
+                    <div class="viewport-element"><div class="mpr-label" style="font-size:9px; color:#aaa">Corte #2</div></div>
+                    <div class="viewport-element"><div class="mpr-label" style="font-size:9px; color:#aaa">Corte #3</div></div>
+                    <div class="viewport-element"><div class="mpr-label" style="font-size:9px; color:#aaa">Corte #4</div></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="tab-3d" class="module-tab"><div class="viewport-element"><div class="mpr-label" style="color:var(--ios-blue)">Render 3D VR</div></div></div>
+    </div>
+
+    <!-- UI ESQUERDA (4 SLIDERS APPLE CARDS) -->
+    <div class="fab-group-left" id="groupLeft">
+        <div class="settings-container">
+            <div class="apple-widget"><div class="widget-info">SHARP <span>0</span></div><input type="range" min="0" max="10" value="0"></div>
+            <div class="apple-widget"><div class="widget-info">FINE <span>0</span></div><input type="range" min="0" max="50" value="0"></div>
+            <div class="apple-widget"><div class="widget-info">AMBIENTE <span>1.0</span></div><input type="range" min="0.5" max="2.5" step="0.1" value="1"></div>
+            <div class="apple-widget"><div class="widget-info">ESPESSURA <span>0.5 mm</span></div><input type="range" min="0.1" max="5.0" step="0.1" value="0.5"></div>
+        </div>
+        <button class="fab-main-left" onclick="toggleLeft()">⚙️</button>
+    </div>
+
+    <!-- UI DIREITA (TOOLS) -->
+    <div class="fab-group-right" id="groupRight">
+        <div class="fab-tools">
+            <button id="btn-mpr-crosshair" class="btn-ios-tool" data-label="Mira" onclick="toggleCrosshair()">🎯</button>
+            <button id="btn-mpr-oblique" class="btn-ios-tool" data-label="Oblíquo" onclick="toggleObliqueMode()">🌀</button>
+            <button class="btn-ios-tool" data-label="Reset">↺</button>
+            <button class="btn-ios-tool" data-label="Print">📷</button>
+            <button class="btn-ios-tool" data-label="Inverter">🌗</button>
+            <button class="btn-ios-tool" data-label="Curva">〰️</button>
+            <button class="btn-ios-tool" data-label="Reta">📏</button>
+        </div>
+
+        <!-- HOTSPOT: fica ao lado esquerdo do botão + -->
+        <button id="dockHotspotEndo" class="dock-hotspot-endo" onclick="toggleDockFromEndoHotspot(event)" aria-label="Mostrar Dock"></button>
+
+        <button class="fab-main" onclick="toggleRight()">+</button>
+    </div>
+
+    <!-- DOCK iOS 16 -->
+    <div class="dock-container" id="dockNav">
+        <div class="dock-bar">
+            <div id="dock-pill-green"></div>
+            <button class="dock-item active" onclick="switchTab('axial', this)">AXIAL</button>
+            <button class="dock-item" onclick="switchTab('endo', this)">ENDO</button>
+            <button class="dock-item" onclick="switchTab('pan', this)">PAN</button>
+            <button class="dock-item" onclick="switchTab('3d', this)">3D</button>
+        </div>
+    </div>
+
+    <!-- SCRIPT JS EXTERNO -->
+    <script src="js/app.js"></script>
+</body>
+</html>
